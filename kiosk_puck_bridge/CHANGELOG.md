@@ -1,3 +1,7 @@
+## 0.3.2
+
+- Start with Home Assistant by default, so wake word arbitration keeps working after a reboot. Existing installs keep their own **Start on boot** setting.
+
 ## 0.3.1
 
 - Rename the app to KioskMuse Bridge and clarify which ESPHome discoveries to ignore.

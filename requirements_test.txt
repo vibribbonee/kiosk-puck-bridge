@@ -1,0 +1,2 @@
+-r kiosk_puck_bridge/requirements.txt
+pytest
