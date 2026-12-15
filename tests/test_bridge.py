@@ -102,3 +102,60 @@ def test_one_vote_and_relay_only_when_echo_wins(result):
         assert not app.data.sent
 
     asyncio.run(run())
+
+
+IDENTITY = "KIOSK-0123456789abcdef"
+
+
+def test_only_this_bridges_virtual_puck_discoveries_are_picked():
+    flows = [
+        {"flow_id": "a", "handler": "esphome", "context": {"title_placeholders": {"name": "Bridge Voice Assistant (echomuse-456789abcdef)"}}},
+        {"flow_id": "b", "handler": "esphome", "context": {"title_placeholders": {"name": "echomuse-456789abcdef-bt"}}},
+        {"flow_id": "c", "handler": "esphome", "context": {"title_placeholders": {"name": "Kitchen puck (echomuse-aaaaaaaaaaaa)"}}},
+        {"flow_id": "d", "handler": "esphome", "context": {"title_placeholders": {"name": "echomuse-456789abcdef-btx"}}},
+        {"flow_id": "e", "handler": "hue", "context": {"title_placeholders": {"name": "echomuse-456789abcdef"}}},
+        "garbage",
+    ]
+    assert [f for f, _ in bridge.own_discoveries(flows, IDENTITY)] == ["a", "b"]
+
+
+class FakeHA:
+    def __init__(self, flows, auth="auth_ok"):
+        self.flows, self.auth, self.sent, self.replies = flows, auth, [], []
+
+    def __call__(self, url, **kwargs):
+        self.replies = [{"type": "auth_required"}, {"type": self.auth}]
+        return self
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def send(self, text):
+        message = json.loads(text)
+        self.sent.append(message)
+        if message.get("type") == "config_entries/flow/progress":
+            self.replies.append({"id": 1, "success": True, "result": self.flows})
+        elif message.get("type") == "config_entries/ignore_flow":
+            self.replies.append({"id": message["id"], "success": True})
+
+    async def recv(self):
+        return json.dumps(self.replies.pop(0))
+
+
+def test_ignores_the_virtual_puck_in_home_assistant():
+    ha = FakeHA([{"flow_id": "v", "handler": "esphome", "context": {"title_placeholders": {"name": "echomuse-456789abcdef"}}},
+                 {"flow_id": "real", "handler": "esphome", "context": {"title_placeholders": {"name": "Office puck"}}}])
+    assert asyncio.run(bridge.ignore_own_discoveries(IDENTITY, "token", connector=ha)) == 1
+    ignores = [m for m in ha.sent if m.get("type") == "config_entries/ignore_flow"]
+    assert [m["flow_id"] for m in ignores] == ["v"]
+
+
+def test_a_refused_token_changes_nothing():
+    ha = FakeHA([{"flow_id": "v", "handler": "esphome", "context": {"title_placeholders": {"name": "echomuse-456789abcdef"}}}],
+                auth="auth_invalid")
+    with pytest.raises(PermissionError):
+        asyncio.run(bridge.ignore_own_discoveries(IDENTITY, "token", connector=ha))
+    assert not [m for m in ha.sent if m.get("type") == "config_entries/ignore_flow"]

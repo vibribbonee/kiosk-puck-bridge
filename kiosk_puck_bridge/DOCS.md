@@ -13,7 +13,7 @@ for installation, setup, and an explanation of how the bridge works.
 3. Start this app and approve the single `KIOSK-…` puck in EchoMuse. Wait for
    **Virtual puck is ready to arbitrate** in the app log.
 
-In **Settings → Devices & services**, choose **Ignore** for the virtual puck’s **Bridge Voice Assistant** and **Bridge BT Proxy** ESPHome discoveries. The bridge uses the Voice Assistant connection itself. Keep the integrations for your physical pucks and satellites.
+The bridge marks its virtual puck’s **Bridge Voice Assistant** and **Bridge BT Proxy** ESPHome discoveries as ignored in Home Assistant by itself, because it uses that Voice Assistant connection. Discoveries of your physical pucks and satellites are left alone.
 
 If you already added the virtual Voice Assistant to Home Assistant, disable that virtual ESPHome entry so the bridge can connect.
 

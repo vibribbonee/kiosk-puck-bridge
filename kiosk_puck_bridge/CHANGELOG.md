@@ -1,3 +1,7 @@
+## 0.3.3
+
+- Ignores its own virtual puck's ESPHome discoveries in Home Assistant, so you no longer dismiss them by hand.
+
 ## 0.3.2
 
 - Start with Home Assistant by default, so wake word arbitration keeps working after a reboot. Existing installs keep their own **Start on boot** setting.

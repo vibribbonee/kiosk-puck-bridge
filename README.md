@@ -39,7 +39,7 @@ flowchart TD
 1. Run the bridge and stock EchoMuse on the same Home Assistant OS host. Enable on-device wake detection and arbitration in EchoMuse. Use the same wake word on both systems.
 2. Enable **Wake word arbitration** on each Kiosk. Start with the default **400 ms** window.
 3. Use the button above to add the repository. Install and start **KioskMuse Bridge** from the Home Assistant Apps store, then approve its pending `KIOSK-…` puck in **EchoMuse**.
-4. In **Settings → Devices & services**, choose **Ignore** for **Bridge Voice Assistant** and **Bridge BT Proxy** if they appear. Check the bridge log for **Virtual puck is ready to arbitrate**.
+4. Check the bridge log for **Virtual puck is ready to arbitrate**. The bridge ignores its own **Bridge Voice Assistant** and **Bridge BT Proxy** discoveries in Home Assistant by itself.
 
 ![The virtual Bridge Voice Assistant and Bridge BT Proxy cards with their Ignore buttons highlighted](docs/ignore-bridge-discovery.png)
 

@@ -495,6 +495,57 @@ class Bridge(asyncio.DatagramProtocol):
             client.send_voice_assistant_event(Event.VOICE_ASSISTANT_RUN_END, {})
 
 
+HA_WEBSOCKET = "ws://supervisor/core/websocket"
+IGNORE_INTERVAL = 600
+
+
+def own_discoveries(flows, identity):
+    """Home Assistant's ESPHome discoveries of this bridge's virtual puck (voice and BT proxy), never others."""
+    base = f"echomuse-{identity[-12:].lower()}"
+    names = (base, f"{base}-bt")
+    found = []
+    for flow in flows:
+        if not isinstance(flow, dict) or flow.get("handler") != "esphome":
+            continue
+        placeholders = (flow.get("context") or {}).get("title_placeholders") or {}
+        name = str(placeholders.get("name", ""))
+        if any(name == n or name.endswith(f"({n})") or name.startswith(f"{n}.") for n in names):
+            found.append((flow["flow_id"], name))
+    return found
+
+
+async def ignore_own_discoveries(identity, token, url=HA_WEBSOCKET, connector=connect):
+    """Mark the virtual puck's discoveries as ignored, which a person used to do by hand: the bridge uses that
+    ESPHome connection itself. Returns how many were ignored."""
+    async with connector(url, max_size=4 * 1024 * 1024) as ws:
+        await ws.recv()  # auth_required
+        await ws.send(json.dumps({"type": "auth", "access_token": token}))
+        if json.loads(await ws.recv()).get("type") != "auth_ok":
+            raise PermissionError("Home Assistant refused the app's token")
+        await ws.send(json.dumps({"id": 1, "type": "config_entries/flow/progress"}))
+        reply = json.loads(await ws.recv())
+        ignored = 0
+        for number, (flow_id, name) in enumerate(own_discoveries(reply.get("result") or [], identity), start=2):
+            await ws.send(json.dumps({"id": number, "type": "config_entries/ignore_flow",
+                                      "flow_id": flow_id, "title": f"KioskMuse Bridge virtual puck ({name})"}))
+            if json.loads(await ws.recv()).get("success"):
+                ignored += 1
+        return ignored
+
+
+async def keep_own_discoveries_ignored(identity):
+    token = os.environ.get("SUPERVISOR_TOKEN")
+    if not token:
+        return
+    while True:
+        try:
+            if count := await ignore_own_discoveries(identity, token):
+                LOG.info("Ignored %d Home Assistant discoveries of the virtual puck", count)
+        except Exception as error:
+            LOG.debug("Could not check Home Assistant discoveries (%s)", type(error).__name__)
+        await asyncio.sleep(IGNORE_INTERVAL)
+
+
 async def connect_echo(bridge, credentials_path):
     if not credentials_path.exists():
         await enroll(bridge.options, bridge.identity, credentials_path)
@@ -518,6 +569,7 @@ async def main(data_dir):
         loop.add_signal_handler(sig, stop.set)
     try:
         bridge.task(bridge.advertise())
+        bridge.task(keep_own_discoveries_ignored(identity))
         bridge.task(connect_echo(bridge, credentials_path))
         if bridge.mode == "bridge":
             bridge.task(bridge.run_voice())

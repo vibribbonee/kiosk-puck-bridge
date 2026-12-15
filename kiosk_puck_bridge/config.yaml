@@ -1,10 +1,12 @@
 name: KioskMuse Bridge
-version: "0.3.2"
+version: "0.3.3"
 slug: kiosk_puck_bridge
 description: Coordinate wake word arbitration between EchoMuse pucks and Kiosk Satellites.
 url: https://github.com/vibribbonee/kiosk-puck-bridge
 init: false
 host_network: true
+# Lets the bridge ignore its own virtual puck's ESPHome discoveries for you.
+homeassistant_api: true
 arch:
   - amd64
   - aarch64
