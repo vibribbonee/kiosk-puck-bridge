@@ -1,3 +1,7 @@
+## 0.3.4
+
+- New icon: the puck and the screen, linked.
+
 ## 0.3.3
 
 - Ignores its own virtual puck's ESPHome discoveries in Home Assistant, so you no longer dismiss them by hand.
