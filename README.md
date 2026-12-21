@@ -2,55 +2,37 @@
 
 # KioskMuse Bridge
 
-Use one wake word across EchoMuse pucks and Kiosk Satellites, with one device answering when both systems hear it.
+One wake word for your EchoMuse pucks and Kiosk Satellites. When both hear you, only one answers.
 
 [![Add the KioskMuse Bridge repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fvibribbonee%2Fkiosk-puck-bridge)
 
-## Features
-
-- **One reply across both systems.** Use the same wake word on EchoMuse pucks and Kiosk Satellites.
-- **Automatic Kiosk discovery.** Approve a single virtual puck in stock EchoMuse to represent the Kiosks on your network.
-- **Adjust which device wins.** Tune microphone level offsets for the bridge or an individual Kiosk.
-
-## How it works
-
-The winning device runs its normal Assist conversation and plays the answer. The bridge handles wake claims and arbitration.
-
-<details>
-<summary>Show the wake arbitration diagram</summary>
-
 ```mermaid
-flowchart TD
-    K["Kiosk Satellites"] -->|Wake claims| B["KioskMuse Bridge"]
-    B -->|One virtual puck claim| E{"EchoMuse picks a winner"}
-    P["EchoMuse pucks"] -->|Wake claims| E
-    E -->|Physical puck wins| R["Bridge tells hearing Kiosks to stand down"]
-    E -->|Physical puck wins| EP["Winning EchoMuse puck"]
-    E -->|Virtual puck wins| KS["Kiosks pick their winner"]
-    KS --> KP["Winning Kiosk Satellite"]
-    EP -->|Voice request| H["Home Assistant Assist"]
-    KP -->|Voice request| H
+flowchart LR
+    K["Kiosk Satellites"] -->|heard it| B["KioskMuse Bridge"]
+    B -->|as one puck| E{"EchoMuse picks the closest"}
+    P["EchoMuse pucks"] -->|heard it| E
+    E --> W["One device answers"]
 ```
 
-</details>
+## Set up
 
-## Setup
+You need Home Assistant OS with EchoMuse on it, and the same wake word on every device.
 
-1. Run the bridge and stock EchoMuse on the same Home Assistant OS host. Enable on-device wake detection and arbitration in EchoMuse. Use the same wake word on both systems.
-2. Enable **Wake word arbitration** on each Kiosk. Start with the default **400 ms** window.
-3. Use the button above to add the repository. Install and start **KioskMuse Bridge** from the Home Assistant Apps store, then approve its pending `KIOSK-…` puck in **EchoMuse**.
-4. Check the bridge log for **Virtual puck is ready to arbitrate**. The bridge ignores its own **Bridge Voice Assistant** and **Bridge BT Proxy** discoveries in Home Assistant by itself.
+1. In EchoMuse, turn on on-device wake detection and arbitration.
+2. On each Kiosk, turn on **Wake word arbitration**. Leave the window at **400 ms**.
+3. Add the repository with the button above, then install and start **KioskMuse Bridge**.
+4. In EchoMuse, approve the new `KIOSK-…` puck.
 
-![The virtual Bridge Voice Assistant and Bridge BT Proxy cards with their Ignore buttons highlighted](docs/ignore-bridge-discovery.png)
+The log says **Virtual puck is ready to arbitrate** when it works.
 
-## Tune
+Home Assistant may briefly discover **Bridge Voice Assistant** and **Bridge BT Proxy**. The bridge ignores them for you; if they stay, press **Ignore**.
 
-Try the wake word near each device. If Kiosks win too often, lower `level_offset_db` in the bridge by 5 dB. Raise it if the pucks win too often. Restart the bridge after changing its settings. For one Kiosk, use its own **Arbitration offset**.
+![The two discovered cards with their Ignore buttons highlighted](docs/ignore-bridge-discovery.png)
 
-[App documentation and troubleshooting](kiosk_puck_bridge/DOCS.md)
+## The wrong device answers?
 
-## Contributing
+- **Kiosks win too often:** lower `level_offset_db` by 5 and restart the bridge.
+- **Pucks win too often:** raise it by 5 and restart.
+- **Just one Kiosk:** change its own **Arbitration offset**.
 
-Pull requests are welcome. Describe the change and how you tested it.
-
-[MIT license](LICENSE). OpenAI Codex assisted with development, testing, and documentation.
+[All settings and troubleshooting](kiosk_puck_bridge/DOCS.md) · [MIT license](LICENSE)
