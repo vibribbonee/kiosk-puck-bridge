@@ -1,5 +1,5 @@
 name: KioskMuse Bridge
-version: "0.3.4"
+version: "0.3.5"
 slug: kiosk_puck_bridge
 description: One wake word for EchoMuse pucks and Kiosk Satellites. Only one answers.
 url: https://github.com/vibribbonee/kiosk-puck-bridge

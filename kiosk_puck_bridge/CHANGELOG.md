@@ -1,3 +1,7 @@
+## 0.3.5
+
+- Settings have readable names, and the docs page is shorter.
+
 ## 0.3.4
 
 - New icon: the puck and the screen, linked.

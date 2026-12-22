@@ -1,0 +1,17 @@
+configuration:
+  controller_host:
+    name: EchoMuse address
+    description: Leave as is when EchoMuse runs on this Home Assistant.
+  controller_port:
+    name: EchoMuse port
+  controller_tls_port:
+    name: EchoMuse secure port
+  level_offset_db:
+    name: Kiosk level offset (dB)
+    description: Lower if Kiosks win too often, raise if pucks do. Restart after saving.
+  mode:
+    name: Mode
+    description: "bridge: take part. observe: only log what Kiosks hear."
+  virtual_puck_port:
+    name: Virtual puck port
+    description: Only if mDNS does not work.

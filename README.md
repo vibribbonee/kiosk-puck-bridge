@@ -31,7 +31,7 @@ Home Assistant may briefly discover **Bridge Voice Assistant** and **Bridge BT P
 
 ## The wrong device answers?
 
-- **Kiosks win too often:** lower `level_offset_db` by 5 and restart the bridge.
+- **Kiosks win too often:** lower **Kiosk level offset** by 5 and restart the bridge.
 - **Pucks win too often:** raise it by 5 and restart.
 - **Just one Kiosk:** change its own **Arbitration offset**.
 
